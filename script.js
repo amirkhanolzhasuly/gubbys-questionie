@@ -322,8 +322,9 @@ function editor(quiz) {
 }
 
 /* ---------- networking ----------
-   Two transports with the same shape. LAN: server.py relays messages (works over Radmin VPN).
-   Internet: PeerJS / WebRTC (works from GitHub Pages). */
+   Transports with the same shape. LAN: server.py relays messages (works over Radmin VPN).
+   Internet: relayed through Firestore (relay.js), because direct WebRTC fails between many home networks.
+   PeerJS is only used when no Firebase project is configured. */
 const lan = fetch('api/info', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
 
 async function hostNet(code, onMessage, onLeave) {
@@ -332,6 +333,7 @@ async function hostNet(code, onMessage, onLeave) {
     await link.open;
     return { send: (to, msg) => link.send(to, msg), close: link.close };
   }
+  if (window.FIREBASE_CONFIG) return relayHost(code, onMessage, onLeave);
   const peer = new Peer('gubbyq-' + code);
   const conns = new Map();
   await new Promise((resolve, reject) => { peer.on('open', resolve); peer.on('error', reject); });
@@ -352,6 +354,7 @@ async function clientNet(code, onMessage, onLost) {
       close: () => { link.send('host', { type: 'leave' }); link.close(); },
     };
   }
+  if (window.FIREBASE_CONFIG) return relayClient(code, onMessage, onLost);
   const peer = new Peer();
   return new Promise((resolve, reject) => {
     const fail = (e) => { peer.destroy(); reject(e); };

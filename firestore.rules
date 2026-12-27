@@ -1,6 +1,19 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+    // Game relay: players are not signed in, so anyone with a room code can use its mailboxes.
+    match /rooms/{room} {
+      allow get: if true;
+      allow create, delete: if room.matches('^[A-Z0-9]{5}$');
+
+      match /boxes/{box}/messages/{message} {
+        allow read, delete: if true;
+        allow create: if room.matches('^[A-Z0-9]{5}$') && box.size() <= 20
+          && request.resource.data.keys().hasOnly(['from', 'm', 'i', 'of', 'n', 'data'])
+          && request.resource.data.data is string && request.resource.data.data.size() <= 300000;
+      }
+    }
+
     match /quizzes/{quizId} {
       function mine() { return request.auth != null && quizId.split('_')[0] == request.auth.uid; }
       allow read: if true;

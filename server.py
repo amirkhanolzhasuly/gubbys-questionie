@@ -15,7 +15,7 @@ from urllib.parse import parse_qs, urlparse
 ROOT = Path(__file__).resolve().parent
 PORT = int(sys.argv[1]) if len(sys.argv) > 1 else 8000
 PUBLIC = {"/", "/index.html", "/style.css", "/script.js", "/gubby3d.js",
-          "/workshop.js", "/firebase-config.js", "/assets/gubby.mp3",
+          "/workshop.js", "/relay.js", "/firebase-config.js", "/assets/gubby.mp3",
           "/assets/gubby.glb", "/assets/gubby.webp", "/assets/jolly.webp"}
 MAX_BODY = 12 * 1024 * 1024
 
