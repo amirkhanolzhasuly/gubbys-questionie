@@ -17,6 +17,7 @@ PORT = int(sys.argv[1]) if len(sys.argv) > 1 else 8000
 PUBLIC = {"/", "/index.html", "/style.css", "/script.js", "/gubby3d.js",
           "/workshop.js", "/relay.js", "/firebase-config.js", "/assets/gubby.mp3",
           "/assets/gubby.glb", "/assets/gubby.webp", "/assets/jolly.webp"}
+PUBLIC |= {"/fonts/" + f.name for f in (ROOT / "fonts").iterdir()}
 MAX_BODY = 12 * 1024 * 1024
 
 boxes = {}  # (room, client id) -> pending messages

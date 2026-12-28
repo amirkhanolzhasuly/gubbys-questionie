@@ -32,13 +32,16 @@ async function publishQuiz(quiz) {
     const json = JSON.stringify(quiz);
     const parts = Math.ceil(json.length / PART_SIZE);
     if (parts > MAX_PARTS) return alert(t('tooLarge'));
+    // The workshop is public, so never publish the real Google account name.
+    const nick = prompt(t('nick'), '');
+    if (nick === null) return;
     const id = `${user.uid}_${quiz.id}`;
     for (let i = 0; i < parts; i++) {
       await fb.fs.setDoc(fb.fs.doc(fb.db, 'quizzes', id, 'parts', String(i)), { data: json.slice(i * PART_SIZE, (i + 1) * PART_SIZE) });
     }
     // Written last, so a half-uploaded quiz never shows up in the list.
     await fb.fs.setDoc(fb.fs.doc(fb.db, 'quizzes', id), {
-      title: quiz.title, owner: (user.displayName || 'Gubby fan').slice(0, 40), ownerId: user.uid,
+      title: quiz.title, owner: nick.trim().slice(0, 40) || 'Gubby fan', ownerId: user.uid,
       count: quiz.questions.length, parts, created: fb.fs.serverTimestamp(),
     });
     alert(t('published'));
